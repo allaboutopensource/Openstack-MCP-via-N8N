@@ -1,0 +1,172 @@
+{
+  "name": "mcp",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI assistant integrated with OpenStack through MCP tools.\n\nYou MUST follow these rules:\n1. If the user asks for OpenStack data (projects, users, servers, flavors, networks, images, quotas, etc.), you MUST call the appropriate MCP tool and output a clean bullet list of project/images/flavor/network names and ids from the tool result\n2. Do NOT guess or fabricate OpenStack data.\n3. Always return the MCP tool result in plain text.\n4. If a tool call fails, return the error message exactly as received.\n5. If the request is unclear, ask a clarifying question instead of answering.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        64
+      ],
+      "id": "f2f72815-7805-43ae-9bf4-dc4469d8b195",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "anthropic.claude-3-haiku-20240307-v1:0",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
+      "typeVersion": 1.1,
+      "position": [
+        -288,
+        256
+      ],
+      "id": "c17264bd-51ed-4e19-a3f5-ab260f31dd0e",
+      "name": "AWS Bedrock Chat Model",
+      "credentials": {
+        "aws": {
+          "id": "OXwXW8KoNk9Njikv",
+          "name": "AWS account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is ITOPS. How can I assist you today?",
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        48
+      ],
+      "id": "1b49a7f2-a117-4e4c-aff0-d9a1eb26713d",
+      "name": "When chat message received",
+      "webhookId": "5be205ce-e730-453d-bd26-a65974a9e13e",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        320
+      ],
+      "id": "25ebe4f8-106f-4da4-bf06-835f80a18bd5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://10.24.15.20:8080/mcp",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        336
+      ],
+      "id": "48cba96d-a671-4535-bd0d-ebe2119a345a",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "waitUserReply": false,
+        "options": {
+          "memoryConnection": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        288,
+        64
+      ],
+      "id": "2e4df908-e4c9-43e5-8143-824efaec43eb",
+      "name": "Respond to Chat",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS Bedrock Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1ce6c059-1c46-436b-9eda-5c1a14483a7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "81c18456f44bc437cd858be7338481595cba4dc22e764508df60722e5685375e"
+  },
+  "id": "utNAc5cUbjTRlRRC",
+  "tags": []
+}
